@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>合肥市公积金贷款计算器（含公式）</title>
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.05)"/><circle cx="10" cy="60" r="0.5" fill="rgba(255,255,255,0.05)"/><circle cx="90" cy="40" r="0.5" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #fff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 350px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            animation: slideInLeft 1s ease-out 0.5s both;
+        }
+        
+        .input-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .result-section {
+            flex: 1.5;
+            min-width: 350px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            animation: slideInRight 1s ease-out 0.7s both;
+        }
+        
+        .result-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .section-title {
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3498db, transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.95);
+        }
+        
+        input[type="number"]:hover, select:hover {
+            border-color: #3498db;
+            transform: translateY(-1px);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+        }
+        
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #e1e8ed;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .radio-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .radio-item:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+        }
+        
+        .radio-item:hover::before {
+            left: 100%;
+        }
+        
+        .radio-item input[type="radio"] {
+            display: none;
+        }
+        
+        .radio-item label {
+            color: #2c3e50;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .radio-item input[type="radio"]:checked + label {
+            color: #3498db;
+            font-weight: 600;
+        }
+        
+        .radio-item:has(input[type="radio"]:checked) {
+            border-color: #3498db;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(52, 152, 219, 0.05));
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+        }
+        
+        .radio-item:has(input[type="radio"]:checked) label {
+            color: #3498db;
+            font-weight: 600;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+            background: linear-gradient(135deg, #2980b9, #1f5f8b);
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:active {
+            transform: translateY(-1px);
+        }
+        
+        .loading {
+            position: relative;
+            pointer-events: none;
+        }
+        
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .success-flash {
+            animation: successFlash 0.6s ease-out;
+        }
+        
+        @keyframes successFlash {
+            0% { background-color: rgba(46, 204, 113, 0.2); }
+            100% { background-color: transparent; }
+        }
+        
+        .number-highlight {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+        
+        .success-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .success-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .success-modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.7) translateY(-50px);
+            transition: all 0.3s ease;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .success-modal.show .success-modal-content {
+            transform: scale(1) translateY(0);
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: successBounce 0.6s ease-out;
+        }
+        
+        .success-icon::before {
+            content: '✓';
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        
+        .success-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .success-message {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .success-amount {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        .success-close-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .success-close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        @keyframes successBounce {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .result-table th, .result-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .result-table th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            width: 35%;
+        }
+        
+        .formula-section {
+            background: linear-gradient(135deg, rgba(248,249,250,0.9), rgba(240,248,255,0.9));
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            animation: countUp 0.6s ease-out;
+        }
+        
+        .formula-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .formula-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2980b9;
+        }
+        
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid rgba(225,228,232,0.5);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .formula:hover {
+            background: rgba(255,255,255,0.95);
+            transform: translateX(5px);
+        }
+        
+        .step-by-step {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .step {
+            margin-bottom: 8px;
+            padding: 5px 0;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            padding-left: 10px;
+        }
+        
+        .step:hover {
+            background: rgba(52, 152, 219, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .step.placeholder {
+            color: #95a5a6;
+            font-style: italic;
+            background: rgba(149, 165, 166, 0.1);
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin: 5px 0;
+        }
+        
+        .result-value span:empty,
+        .result-value span:contains("--") {
+            color: #95a5a6;
+            font-style: italic;
+        }
+        
+        .fas {
+            margin-right: 8px;
+            color: #3498db;
+            width: 16px;
+            text-align: center;
+        }
+        
+        h1 .fas {
+            font-size: 1.2em;
+            margin-right: 12px;
+        }
+        
+        .section-title .fas {
+            font-size: 1.1em;
+            margin-right: 10px;
+        }
+        
+        .formula-title .fas {
+            font-size: 1em;
+            margin-right: 8px;
+        }
+        
+        label .fas {
+            font-size: 0.9em;
+            margin-right: 6px;
+        }
+        
+        button .fas {
+            margin-right: 8px;
+            font-size: 1em;
+            color: white !important;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle .fas {
+            margin-right: 6px;
+            font-size: 0.9em;
+        }
+        
+        .final-result {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(232,244,253,0.9), rgba(220,237,255,0.9));
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.1);
+            animation: countUp 0.8s ease-out;
+        }
+        
+        .final-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2980b9;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .notes {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .person-section {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .section-divider {
+            margin: 25px 0;
+            border: none;
+            border-top: 1px dashed #bdc3c7;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .input-section, .result-section {
+                min-width: unset;
+                padding: 20px;
+                border-radius: 15px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .radio-item {
+                padding: 10px;
+                border-radius: 10px;
+                background: rgba(52, 152, 219, 0.05);
+            }
+            
+            .formula-section {
+                padding: 15px;
+                margin: 10px 0;
+            }
+            
+            .step {
+                font-size: 0.9rem;
+            }
+            
+            .final-amount {
+                font-size: 1.3rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .input-section, .result-section {
+                padding: 15px;
+            }
+            
+            .formula-section {
+                padding: 12px;
+            }
+            
+            .formula {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .step {
+                font-size: 0.85rem;
+                padding-left: 8px;
+            }
+            
+            .success-modal-content {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            
+            .success-icon {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .success-icon::before {
+                font-size: 30px;
+            }
+            
+            .success-title {
+                font-size: 1.3rem;
+            }
+            
+            .success-amount {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-calculator"></i> 合肥市公积金贷款计算器</h1>
+        <p class="subtitle"><i class="fas fa-info-circle"></i> 含计算公式及分步说明 | 结果仅供参考</p>
+    </header>
+    
+    <div class="container">
+        <div class="input-section">
+            <h2 class="section-title"><i class="fas fa-user-edit"></i> 基本信息</h2>
+            
+            <div class="form-group">
+                <label><i class="fas fa-users"></i> 缴存主体</label>
+                <div class="radio-group">
+                    <div class="radio-item">
+                        <input type="radio" id="couple" name="payer" value="couple" checked>
+                        <label for="couple">夫妻双方</label>
+                    </div>
+                    <div class="radio-item">
+                        <input type="radio" id="single" name="payer" value="single">
+                        <label for="single">单方（男方）</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-home"></i> 家庭类型</label>
+                <div class="radio-group">
+                    <div class="radio-item">
+                        <input type="radio" id="normal-family" name="family-type" value="normal" checked>
+                        <label for="normal-family">普通家庭</label>
+                    </div>
+                    <div class="radio-item">
+                        <input type="radio" id="multi-child" name="family-type" value="multi-child">
+                        <label for="multi-child">多子女家庭</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-building"></i> 房屋类型</label>
+                <div class="radio-group">
+                    <div class="radio-item">
+                        <input type="radio" id="first-home" name="home-type" value="first" checked>
+                        <label for="first-home">首套住房</label>
+                    </div>
+                    <div class="radio-item">
+                        <input type="radio" id="second-home" name="home-type" value="second">
+                        <label for="second-home">二套住房</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-credit-card"></i> 贷款类型</label>
+                <div class="radio-group">
+                    <div class="radio-item">
+                        <input type="radio" id="fund-loan" name="loan-type" value="fund" checked>
+                        <label for="fund-loan">纯公积金贷款</label>
+                    </div>
+                    <div class="radio-item">
+                        <input type="radio" id="convert-loan" name="loan-type" value="convert">
+                        <label for="convert-loan">商转公贷款</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="commercial-remaining-container" class="form-group" style="display: none;">
+                <label for="commercial-remaining"><i class="fas fa-money-bill-wave"></i> 原商贷剩余本金（元）</label>
+                <input type="number" id="commercial-remaining" value="810000" min="0">
+            </div>
+            
+            <hr class="section-divider">
+            
+            <div class="person-section">
+                <h3><i class="fas fa-male"></i> 男方缴存信息</h3>
+                
+                <div class="form-group">
+                    <label for="male-base"><i class="fas fa-money-bill"></i> 月缴存基数（元）</label>
+                    <input type="number" id="male-base" value="6412" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="male-balance"><i class="fas fa-piggy-bank"></i> 账户余额（元）</label>
+                    <input type="number" id="male-balance" value="12348.32" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="male-deposit"><i class="fas fa-calendar-alt"></i> 连续缴存月数</label>
+                    <input type="number" id="male-deposit" value="32" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="male-age"><i class="fas fa-birthday-cake"></i> 年龄</label>
+                    <input type="number" id="male-age" value="25" min="18" max="65">
+                </div>
+            </div>
+            
+            <div id="female-section" class="person-section">
+                <h3><i class="fas fa-female"></i> 女方缴存信息</h3>
+                
+                <div class="form-group">
+                    <label for="female-base"><i class="fas fa-money-bill"></i> 月缴存基数（元）</label>
+                    <input type="number" id="female-base" value="3500" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="female-balance"><i class="fas fa-piggy-bank"></i> 账户余额（元）</label>
+                    <input type="number" id="female-balance" value="3000" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="female-deposit"><i class="fas fa-calendar-alt"></i> 连续缴存月数</label>
+                    <input type="number" id="female-deposit" value="30" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="female-age"><i class="fas fa-birthday-cake"></i> 年龄</label>
+                    <input type="number" id="female-age" value="26" min="18" max="65">
+                </div>
+            </div>
+            
+            <button id="calculate-btn"><i class="fas fa-calculator"></i> 计算贷款额度</button>
+        </div>
+        
+        <div class="result-section">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> 计算结果与公式</h2>
+            
+            <div class="formula-section">
+                <div class="formula-title"><i class="fas fa-coins"></i> 1. 缴存余额倍数法</div>
+                <div class="formula">贷款额度 = (借款人公积金账户余额 + 配偶公积金账户余额) × 缴存时间倍数</div>
+                <div class="formula-notes">
+                    <p>说明：</p>
+                    <ul>
+                        <li>单人余额不足3万元时，按3万元计算</li>
+                        <li>缴存时间≤24个月，倍数为15倍；缴存时间>24个月，倍数为20倍</li>
+                    </ul>
+                </div>
+                <div id="balance-method-steps" class="step-by-step">
+                    <div class="step placeholder">请填写相关信息后点击"计算贷款额度"按钮</div>
+                </div>
+                <div class="result-value"><strong>计算结果：<span id="balance-method">--</span>元</strong></div>
+            </div>
+            
+            <div class="formula-section">
+                <div class="formula-title"><i class="fas fa-chart-bar"></i> 2. 还款能力系数法</div>
+                <div class="formula">贷款额度 = (借款人缴存基数 + 配偶缴存基数) × 还款能力系数(0.6) × 12个月 × 可贷年限</div>
+                <div class="formula-notes">
+                    <p>说明：</p>
+                    <ul>
+                        <li>可贷年限最长不超过30年</li>
+                        <li>可贷年限 ≤ 退休年龄 + 5年 - 当前年龄</li>
+                    </ul>
+                </div>
+                <div id="ability-method-steps" class="step-by-step">
+                    <div class="step placeholder">请填写相关信息后点击"计算贷款额度"按钮</div>
+                </div>
+                <div class="result-value"><strong>计算结果：<span id="ability-method">--</span>元</strong></div>
+            </div>
+            
+            <div class="formula-section">
+                <div class="formula-title"><i class="fas fa-shield-alt"></i> 3. 政策最高限额</div>
+                <div id="max-limit-steps" class="step-by-step">
+                    <div class="step placeholder">请选择家庭类型和房屋类型</div>
+                </div>
+                <div class="result-value"><strong>最高限额：<span id="max-limit">--</span>元</strong></div>
+            </div>
+            
+            <div id="commercial-remaining-section" class="formula-section" style="display: none;">
+                <div class="formula-title"><i class="fas fa-exchange-alt"></i> 4. 商转公额外限制</div>
+                <div class="formula">商转公贷款额度 ≤ 原商业贷款剩余本金</div>
+                <div class="step-by-step">
+                    <div class="step">原商贷剩余本金：<span id="commercial-remaining-value"></span>元</div>
+                </div>
+            </div>
+            
+            <div class="final-result">
+                <p>最终可贷额度计算：取以上计算结果中的最小值</p>
+                <p>最终可贷额度：<span id="final-amount" class="final-amount">--</span>元</p>
+                <p>（约合 <span id="final-amount-ten-thousand">--</span> 万元）</p>
+            </div>
+            
+            <div class="notes">
+                <h3><i class="fas fa-lightbulb"></i> 温馨提示：</h3>
+                <ul>
+                    <li>本计算基于合肥市最新公积金政策，结果仅供参考，最终以公积金中心审核为准</li>
+                    <li>多子女家庭首套住房可享受更高贷款额度</li>
+                    <li>夫妻双方共同缴存可提高贷款额度上限</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功弹窗 -->
+    <div id="successModal" class="success-modal">
+        <div class="success-modal-content">
+            <div class="success-icon"></div>
+            <div class="success-title">计算成功！</div>
+            <div class="success-message">您的公积金贷款额度已计算完成</div>
+            <div class="success-amount" id="modalAmount">0 元</div>
+            <button class="success-close-btn" onclick="closeSuccessModal()">确定</button>
+        </div>
+    </div>
+
+    <script>
+        // 显示/隐藏相关表单元素
+        document.getElementById('couple').addEventListener('change', function() {
+            document.getElementById('female-section').style.display = 'block';
+        });
+        
+        document.getElementById('single').addEventListener('change', function() {
+            document.getElementById('female-section').style.display = 'none';
+        });
+        
+        document.getElementById('fund-loan').addEventListener('change', function() {
+            document.getElementById('commercial-remaining-container').style.display = 'none';
+            document.getElementById('commercial-remaining-section').style.display = 'none';
+        });
+        
+        document.getElementById('convert-loan').addEventListener('change', function() {
+            document.getElementById('commercial-remaining-container').style.display = 'block';
+            document.getElementById('commercial-remaining-section').style.display = 'block';
+        });
+        
+        // 计算按钮点击事件
+        document.getElementById('calculate-btn').addEventListener('click', calculateLoan);
+        
+        
+        function calculateLoan() {
+            // 添加加载状态
+            const calculateBtn = document.getElementById('calculate-btn');
+            const originalText = calculateBtn.textContent || '计算贷款额度';
+            calculateBtn.classList.add('loading');
+            calculateBtn.textContent = '计算中...';
+            
+            // 模拟计算延迟以显示动画效果
+            setTimeout(() => {
+                const result = performCalculation();
+                
+                // 移除加载状态
+                calculateBtn.classList.remove('loading');
+                calculateBtn.textContent = originalText;
+                
+                // 添加成功提示
+                calculateBtn.classList.add('success-flash');
+                setTimeout(() => {
+                    calculateBtn.classList.remove('success-flash');
+                }, 600);
+                
+                // 直接显示结果弹窗
+                showSuccessModal(result);
+            }, 300);
+        }
+        
+        function performCalculation() {
+            // 获取表单值
+            const isCouple = document.getElementById('couple').checked;
+            const isMultiChild = document.getElementById('multi-child').checked;
+            const isFirstHome = document.getElementById('first-home').checked;
+            const loanType = document.getElementById('fund-loan').checked ? 'fund' : 'convert';
+            const commercialRemaining = parseFloat(document.getElementById('commercial-remaining').value) || 0;
+            
+            // 男方信息
+            const maleBase = parseFloat(document.getElementById('male-base').value) || 0;
+            const maleBalance = parseFloat(document.getElementById('male-balance').value) || 0;
+            const maleDepositMonths = parseInt(document.getElementById('male-deposit').value) || 0;
+            const maleAge = parseInt(document.getElementById('male-age').value) || 0;
+            
+            // 女方信息
+            const femaleBase = isCouple ? (parseFloat(document.getElementById('female-base').value) || 0) : 0;
+            const femaleBalance = isCouple ? (parseFloat(document.getElementById('female-balance').value) || 0) : 0;
+            const femaleDepositMonths = isCouple ? (parseInt(document.getElementById('female-deposit').value) || 0) : 0;
+            const femaleAge = isCouple ? (parseInt(document.getElementById('female-age').value) || 0) : 0;
+            
+            // 计算缴存时间倍数
+            function getDepositMultiplier(months) {
+                if (months <= 24) return 15;
+                return 20;
+            }
+            
+            const maleMultiplier = getDepositMultiplier(maleDepositMonths);
+            const femaleMultiplier = getDepositMultiplier(femaleDepositMonths);
+            
+            // 计算可贷年限
+            const retirementAgeMale = 60;
+            const retirementAgeFemale = 55;
+            const maxLoanYearsMale = Math.min(30, (retirementAgeMale + 5) - maleAge);
+            const maxLoanYearsFemale = isCouple ? Math.min(30, (retirementAgeFemale + 5) - femaleAge) : 0;
+            const loanYears = isCouple ? Math.max(maxLoanYearsMale, maxLoanYearsFemale) : maxLoanYearsMale;
+            
+            // 1. 缴存余额倍数法计算及步骤展示
+            const maleBalanceCalc = maleBase > 0 ? Math.max(maleBalance, 30000) : 0;
+            const femaleBalanceCalc = femaleBase > 0 ? Math.max(femaleBalance, 30000) : 0;
+            const balanceMethodLoan = maleBalanceCalc * maleMultiplier + femaleBalanceCalc * femaleMultiplier;
+            
+            let balanceStepsHTML = '';
+            balanceStepsHTML += `<div class="step">男方账户余额：${formatNumber(maleBalance.toFixed(2))}元 ${maleBalance < 30000 ? '(不足3万，按30,000元计算)' : ''}</div>`;
+            balanceStepsHTML += `<div class="step">男方缴存倍数：${maleMultiplier}倍 (缴存${maleDepositMonths}个月)</div>`;
+            balanceStepsHTML += `<div class="step">男方可贷部分：${formatNumber(maleBalanceCalc.toFixed(0))} × ${maleMultiplier} = ${formatNumber((maleBalanceCalc * maleMultiplier).toFixed(0))}元</div>`;
+            
+            if (isCouple && femaleBase > 0) {
+                balanceStepsHTML += `<div class="step">女方账户余额：${formatNumber(femaleBalance.toFixed(2))}元 ${femaleBalance < 30000 ? '(不足3万，按30,000元计算)' : ''}</div>`;
+                balanceStepsHTML += `<div class="step">女方缴存倍数：${femaleMultiplier}倍 (缴存${femaleDepositMonths}个月)</div>`;
+                balanceStepsHTML += `<div class="step">女方可贷部分：${formatNumber(femaleBalanceCalc.toFixed(0))} × ${femaleMultiplier} = ${formatNumber((femaleBalanceCalc * femaleMultiplier).toFixed(0))}元</div>`;
+                balanceStepsHTML += `<div class="step">合计：${formatNumber((maleBalanceCalc * maleMultiplier).toFixed(0))} + ${formatNumber((femaleBalanceCalc * femaleMultiplier).toFixed(0))} = ${formatNumber(balanceMethodLoan.toFixed(0))}元</div>`;
+            }
+            document.getElementById('balance-method-steps').innerHTML = balanceStepsHTML;
+            
+            // 2. 还款能力系数法计算及步骤展示
+            const totalBase = maleBase + femaleBase;
+            const abilityMethodLoan = totalBase * 0.6 * 12 * loanYears;
+            
+            let abilityStepsHTML = '';
+            abilityStepsHTML += `<div class="step">男方缴存基数：${formatNumber(maleBase.toFixed(0))}元</div>`;
+            if (isCouple && femaleBase > 0) {
+                abilityStepsHTML += `<div class="step">女方缴存基数：${formatNumber(femaleBase.toFixed(0))}元</div>`;
+                abilityStepsHTML += `<div class="step">合计缴存基数：${formatNumber(maleBase.toFixed(0))} + ${formatNumber(femaleBase.toFixed(0))} = ${formatNumber(totalBase.toFixed(0))}元</div>`;
+            }
+            abilityStepsHTML += `<div class="step">还款能力系数：0.6</div>`;
+            abilityStepsHTML += `<div class="step">可贷年限：${loanYears}年 (最长30年，不超过退休后5年)</div>`;
+            abilityStepsHTML += `<div class="step">计算：${formatNumber(totalBase.toFixed(0))} × 0.6 × 12 × ${loanYears} = ${formatNumber(abilityMethodLoan.toFixed(0))}元</div>`;
+            document.getElementById('ability-method-steps').innerHTML = abilityStepsHTML;
+            
+            // 3. 最高额度限制及说明
+            let maxLimit, maxLimitDesc;
+            if (isCouple) {
+                if (isMultiChild && isFirstHome) {
+                    maxLimit = 1440000;
+                    maxLimitDesc = "夫妻双方+多子女家庭+首套住房，最高144万元";
+                } else {
+                    maxLimit = 1200000;
+                    maxLimitDesc = "夫妻双方缴存，最高120万元";
+                }
+            } else {
+                if (isMultiChild && isFirstHome) {
+                    maxLimit = 1080000;
+                    maxLimitDesc = "单方缴存+多子女家庭+首套住房，最高108万元";
+                } else {
+                    maxLimit = 900000;
+                    maxLimitDesc = "单方缴存，最高90万元";
+                }
+            }
+            
+            document.getElementById('max-limit-steps').innerHTML = `<div class="step">${maxLimitDesc}</div>`;
+            
+            // 4. 确定初步可贷额度（取三者最小值）
+            let preliminaryLoan = Math.min(balanceMethodLoan, abilityMethodLoan, maxLimit);
+            
+            // 5. 商转公额外限制
+            let finalLoan;
+            if (loanType === "convert") {
+                finalLoan = Math.min(preliminaryLoan, commercialRemaining);
+                document.getElementById('commercial-remaining-value').textContent = formatNumber(commercialRemaining.toFixed(0));
+            } else {
+                finalLoan = preliminaryLoan;
+            }
+            
+            // 显示结果（使用动画）
+            const balanceElement = document.getElementById('balance-method');
+            const abilityElement = document.getElementById('ability-method');
+            const maxLimitElement = document.getElementById('max-limit');
+            const finalAmountElement = document.getElementById('final-amount');
+            const finalAmountTenThousandElement = document.getElementById('final-amount-ten-thousand');
+            
+            // 获取当前值作为动画起始点
+            const currentBalance = parseInt(balanceElement.textContent.replace(/,/g, '')) || 0;
+            const currentAbility = parseInt(abilityElement.textContent.replace(/,/g, '')) || 0;
+            const currentMaxLimit = parseInt(maxLimitElement.textContent.replace(/,/g, '')) || 0;
+            const currentFinal = parseInt(finalAmountElement.textContent.replace(/,/g, '')) || 0;
+            
+            // 使用动画更新数字
+            animateNumber(balanceElement, currentBalance, balanceMethodLoan, 800);
+            animateNumber(abilityElement, currentAbility, abilityMethodLoan, 800);
+            animateNumber(maxLimitElement, currentMaxLimit, maxLimit, 600);
+            animateNumber(finalAmountElement, currentFinal, finalLoan, 1000);
+            
+            // 万元显示也使用动画
+            const currentTenThousand = parseFloat(finalAmountTenThousandElement.textContent) || 0;
+            const targetTenThousand = finalLoan / 10000;
+            animateNumber(finalAmountTenThousandElement, currentTenThousand, targetTenThousand, 1000, true);
+            
+            // 添加结果动画效果
+            addAnimationToResults();
+            
+            // 返回计算结果
+            return finalLoan;
+        }
+        
+        // 格式化数字为千分位
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        // 数字滚动动画
+        function animateNumber(element, start, end, duration = 1000, isDecimal = false) {
+            const startTime = performance.now();
+            const difference = end - start;
+            
+            function updateNumber(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // 使用缓动函数
+                const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+                const current = start + (difference * easeOutQuart);
+                
+                if (isDecimal) {
+                    element.textContent = current.toFixed(2);
+                } else {
+                    element.textContent = formatNumber(Math.round(current));
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateNumber);
+                }
+            }
+            
+            requestAnimationFrame(updateNumber);
+        }
+        
+        // 为结果元素添加动画类
+        function addAnimationToResults() {
+            const resultElements = [
+                'balance-method',
+                'ability-method', 
+                'max-limit',
+                'final-amount'
+            ];
+            
+            resultElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.animation = 'countUp 0.6s ease-out';
+                }
+            });
+        }
+        
+        // 显示成功弹窗
+        function showSuccessModal(amount) {
+            const modal = document.getElementById('successModal');
+            const modalAmount = document.getElementById('modalAmount');
+            
+            // 设置弹窗中的金额
+            modalAmount.textContent = formatNumber(amount) + ' 元';
+            
+            // 显示弹窗
+            modal.classList.add('show');
+        }
+        
+        // 关闭成功弹窗
+        function closeSuccessModal() {
+            const modal = document.getElementById('successModal');
+            modal.classList.remove('show');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const radioItems = document.querySelectorAll('.radio-item');
+            
+            radioItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    if (e.target !== this.querySelector('input[type="radio"]')) {
+                        const radio = this.querySelector('input[type="radio"]');
+                        if (radio) {
+                            radio.checked = true;
+                            radio.dispatchEvent(new Event('change'));
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
